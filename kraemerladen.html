@@ -4,59 +4,126 @@
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Lumacas Krämerladen</title>
 
-    <link rel="stylesheet" href="kraemerladen.css">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+          href="kraemerladen.css">
 
 </head>
 
+
 <body>
-<div class="background"></div>
 
-<div class="overlay"></div>
 
-<main class="preview">
+    <!-- =====================================================
+         LUMACAS KRÄMERLADEN
+    ====================================================== -->
 
-    ...
+    <main class="shop-scene">
 
-</main>
-    <div class="overlay"></div>
 
-    <main class="preview">
+        <!-- =================================================
+             UNSICHTBARE KATEGORIE-BUTTONS
+        ================================================== -->
 
-        <div class="info-box">
+        <button
+            class="hotspot hotspot-gemischt"
+            aria-label="Gemischtwaren">
+        </button>
 
-            <h1>🐌 Lumacas Krämerladen</h1>
 
-            <h2>Eröffnung in Kürze</h2>
+        <button
+            class="hotspot hotspot-medikamente"
+            aria-label="Medikamente">
+        </button>
 
-            <div class="line"></div>
 
-            <p>
+        <button
+            class="hotspot hotspot-fahrzeug"
+            aria-label="Fahrzeugteile">
+        </button>
 
-                Lumaca richtet gerade ihren neuen Krämerladen ein.
-                Schon bald könnt ihr hier bequem das komplette Sortiment
-                durchstöbern, Tauschangebote ansehen und nach Artikeln suchen.
 
-            </p>
+        <button
+            class="hotspot hotspot-waffen"
+            aria-label="Waffenteile und Munition">
+        </button>
 
-            <p class="small">
 
-                Wir bitten noch um etwas Geduld...
+        <!-- =================================================
+             SUCHFELD
+        ================================================== -->
 
-            </p>
+        <input
+            class="search-hotspot"
+            type="text"
+            placeholder=""
+            aria-label="Artikel suchen"
+        >
 
-        </div>
+
+        <!-- =================================================
+             GEMISCHTWAREN
+        ================================================== -->
+
+        <section
+            id="categoryPanel"
+            class="category-panel">
+
+
+            <button
+                id="closeCategory"
+                class="close-category"
+                aria-label="Kategorie schließen">
+                ✕
+            </button>
+
+
+            <div class="category-header">
+
+                <h2>📦 GEMISCHTWAREN</h2>
+
+                <p>
+                    Lumacas aktuelle Tauschangebote
+                </p>
+
+            </div>
+
+
+            <div class="offer-list">
+
+
+                <!-- =========================================
+                     ANGEBOT 1
+                ========================================== -->
+
+
+
+
+                <!-- =========================================
+                     Weitere Angebote kommen später hier hinein
+                ========================================== -->
+
+
+            </div>
+
+
+        </section>
+
 
     </main>
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script src="kraemerladen.js"></script>
+
 
 </body>
 
