@@ -60,81 +60,112 @@ const searchInput =
 
 
 /* =========================================================
-   CSV PARSER
+   GOOGLE SHEETS DATEN LADEN
 ========================================================= */
 
-function parseCSV(csv) {
+async function loadSheetRows(sheetName) {
 
-    const rows = [];
+    const query = encodeURIComponent(
+        "select A, B, C"
+    );
 
-    let row = [];
-    let value = "";
-    let insideQuotes = false;
+    const url =
+        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?` +
+        `sheet=${encodeURIComponent(sheetName)}` +
+        `&headers=0` +
+        `&tqx=out:json` +
+        `&tq=${query}`;
 
-    for (let i = 0; i < csv.length; i++) {
+    const response =
+        await fetch(url);
 
-        const char = csv[i];
-        const next = csv[i + 1];
+    if (!response.ok) {
 
-        if (char === '"' && insideQuotes && next === '"') {
-
-            value += '"';
-            i++;
-
-        }
-
-        else if (char === '"') {
-
-            insideQuotes = !insideQuotes;
-
-        }
-
-        else if (char === "," && !insideQuotes) {
-
-            row.push(value.trim());
-            value = "";
-
-        }
-
-        else if (
-            (char === "\n" || char === "\r") &&
-            !insideQuotes
-        ) {
-
-            if (char === "\r" && next === "\n") {
-                i++;
-            }
-
-            row.push(value.trim());
-            value = "";
-
-            if (row.some(cell => cell !== "")) {
-                rows.push(row);
-            }
-
-            row = [];
-
-        }
-
-        else {
-
-            value += char;
-
-        }
+        throw new Error(
+            `Google Sheet konnte nicht geladen werden (${response.status})`
+        );
 
     }
 
-    if (value !== "" || row.length > 0) {
+    const text =
+        await response.text();
 
-        row.push(value.trim());
+    const start =
+        text.indexOf("{");
 
-        if (row.some(cell => cell !== "")) {
-            rows.push(row);
-        }
+    const end =
+        text.lastIndexOf("}");
+
+    if (start === -1 || end === -1) {
+
+        throw new Error(
+            "Ungültige Antwort von Google Sheets."
+        );
 
     }
 
-    return rows;
+    const data =
+        JSON.parse(
+            text.substring(start, end + 1)
+        );
+
+    if (
+        !data.table ||
+        !Array.isArray(data.table.rows)
+    ) {
+
+        throw new Error(
+            "Keine Tabellenzeilen von Google Sheets erhalten."
+        );
+
+    }
+
+    return data.table.rows.map(row => {
+
+        const cells =
+            row.c || [];
+
+        return [
+
+            cells[0]?.v ?? "",
+            cells[1]?.v ?? "",
+            cells[2]?.v ?? ""
+
+        ];
+
+    });
+
+}
+
+
+/* =========================================================
+   PAKET-TEXT FORMATIEREN
+   | = neue Zeile
+========================================================= */
+
+function formatOfferText(text) {
+
+    if (!text) {
+        return "";
+    }
+
+    return text
+
+        .split("|")
+
+        .map(line =>
+            line.trim()
+        )
+
+        .filter(line =>
+            line !== ""
+        )
+
+        .map(line =>
+            escapeHTML(line)
+        )
+
+        .join("<br>");
 }
 
 
@@ -147,43 +178,38 @@ async function loadCategory(categoryKey) {
     const category =
         categories[categoryKey];
 
+
     offerList.innerHTML = `
+
         <div class="loading">
+
             🐌 Lumaca sucht in ihren Regalen...
+
         </div>
+
     `;
+
 
     try {
 
-        const url =
-            `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(category.sheet)}`;
-
-        const response =
-            await fetch(url);
-
-        if (!response.ok) {
-
-            throw new Error(
-                `Google Sheet konnte nicht geladen werden (${response.status})`
+        const rows =
+            await loadSheetRows(
+                category.sheet
             );
 
-        }
-
-        const csv =
-            await response.text();
-
-        const rows =
-            parseCSV(csv);
 
         displayOffers(rows);
 
     }
 
+
     catch (error) {
 
         console.error(error);
 
+
         offerList.innerHTML = `
+
             <div class="loading error">
 
                 ⚠️ Lumaca konnte die Angebote
@@ -194,8 +220,11 @@ async function loadCategory(categoryKey) {
                 Bitte später erneut versuchen.
 
             </div>
+
         `;
+
     }
+
 }
 
 
@@ -207,64 +236,100 @@ function displayOffers(rows) {
 
     offerList.innerHTML = "";
 
+
     if (!rows.length) {
 
         offerList.innerHTML = `
+
             <div class="loading">
+
                 📦 Zurzeit sind keine Angebote eingetragen.
+
             </div>
+
         `;
 
         return;
+
     }
+
 
     rows.forEach(row => {
 
         const item =
-            row[0]?.trim();
+            String(
+                row[0] ?? ""
+            ).trim();
+
 
         const value =
-            row[1]?.trim();
+            String(
+                row[1] ?? ""
+            ).trim();
+
 
         const currency =
-            row[2]?.trim();
+            String(
+                row[2] ?? ""
+            ).trim();
+
 
         if (!item) {
             return;
         }
 
+
         const offer =
             document.createElement("article");
+
 
         offer.className =
             "offer";
 
+
         offer.innerHTML = `
 
             <div class="offer-name">
-                ${escapeHTML(item)}
+
+                ${formatOfferText(item)}
+
             </div>
+
 
             <div class="offer-trade">
 
-            Tausch gegen
+                Tausch gegen
 
-<strong>
-    ${escapeHTML(value || "auf Anfrage")}
-    ${currency ? escapeHTML(currency) : ""}
-</strong>
+                <strong>
+
+                    ${escapeHTML(
+                        value || "auf Anfrage"
+                    )}
+
+                    ${
+                        currency
+                            ? " " + escapeHTML(currency)
+                            : ""
+                    }
+
+                </strong>
 
             </div>
 
+
             <div class="offer-info">
+
                 🐌 Bei Lumaca erhältlich
+
             </div>
 
         `;
 
+
         offerList.appendChild(offer);
 
     });
+
 }
 
 
@@ -276,58 +341,68 @@ async function loadAllCategories() {
 
     const results = [];
 
-    for (const key of Object.keys(categories)) {
+
+    for (
+        const key of Object.keys(categories)
+    ) {
 
         const category =
             categories[key];
 
+
         try {
 
-            const url =
-                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(category.sheet)}`;
-
-            const response =
-                await fetch(url);
-
-            if (!response.ok) {
-                continue;
-            }
-
-            const csv =
-                await response.text();
-
             const rows =
-                parseCSV(csv);
+                await loadSheetRows(
+                    category.sheet
+                );
+
 
             rows.forEach(row => {
 
                 const item =
-                    row[0]?.trim();
+                    String(
+                        row[0] ?? ""
+                    ).trim();
+
 
                 const value =
-                    row[1]?.trim();
+                    String(
+                        row[1] ?? ""
+                    ).trim();
 
-                    const currency =
-                    row[2]?.trim();
+
+                const currency =
+                    String(
+                        row[2] ?? ""
+                    ).trim();
+
 
                 if (!item) {
                     return;
                 }
 
+
                 results.push({
 
-                    category: key,
+                    category:
+                        key,
+
 
                     categoryTitle:
                         category.title,
 
-                    item: item,
+
+                    item:
+                        item,
+
 
                     value:
-    value || "auf Anfrage",
+                        value || "auf Anfrage",
 
-currency:
-    currency || ""
+
+                    currency:
+                        currency || ""
 
                 });
 
@@ -335,18 +410,24 @@ currency:
 
         }
 
+
         catch (error) {
 
             console.error(
+
                 `Fehler beim Laden von ${category.sheet}:`,
+
                 error
+
             );
 
         }
 
     }
 
+
     return results;
+
 }
 
 
@@ -354,12 +435,17 @@ currency:
    SUCHERGEBNISSE DARSTELLEN
 ========================================================= */
 
-function displaySearchResults(results, searchTerm) {
+function displaySearchResults(
+    results,
+    searchTerm
+) {
 
     offerList.innerHTML = "";
 
+
     categoryTitle.textContent =
         "🔍 SUCHERGEBNISSE";
+
 
     categoryDescription.textContent =
         `Ergebnisse für „${searchTerm}“`;
@@ -382,6 +468,7 @@ function displaySearchResults(results, searchTerm) {
         `;
 
         return;
+
     }
 
 
@@ -390,37 +477,54 @@ function displaySearchResults(results, searchTerm) {
         const offer =
             document.createElement("article");
 
+
         offer.className =
             "offer";
+
 
         offer.innerHTML = `
 
             <div class="offer-info">
 
-                ${result.categoryTitle}
+                ${escapeHTML(
+                    result.categoryTitle
+                )}
 
             </div>
+
 
             <div class="offer-name">
 
-                ${escapeHTML(result.item)}
+                ${formatOfferText(
+                    result.item
+                )}
 
             </div>
+
 
             <div class="offer-trade">
 
                 Tausch gegen
 
-<strong>
+                <strong>
 
-    ${escapeHTML(result.value)}
-    ${result.currency
-        ? escapeHTML(result.currency)
-        : ""}
+                    ${escapeHTML(
+                        result.value
+                    )}
 
-</strong>
+                    ${
+                        result.currency
+                            ? " " +
+                              escapeHTML(
+                                  result.currency
+                              )
+                            : ""
+                    }
+
+                </strong>
 
             </div>
+
 
             <div class="offer-info">
 
@@ -429,6 +533,7 @@ function displaySearchResults(results, searchTerm) {
             </div>
 
         `;
+
 
         offerList.appendChild(offer);
 
@@ -441,16 +546,25 @@ function displaySearchResults(results, searchTerm) {
    SUCHFUNKTION
 ========================================================= */
 
-async function searchAllCategories(searchTerm) {
+async function searchAllCategories(
+    searchTerm
+) {
 
     const term =
-        searchTerm.trim().toLowerCase();
+        searchTerm
+            .trim()
+            .toLowerCase();
+
 
     if (!term) {
         return;
     }
 
-    categoryPanel.classList.add("open");
+
+    categoryPanel.classList.add(
+        "open"
+    );
+
 
     offerList.innerHTML = `
 
@@ -462,8 +576,10 @@ async function searchAllCategories(searchTerm) {
 
     `;
 
+
     const results =
         await loadAllCategories();
+
 
     const filtered =
         results.filter(result => {
@@ -474,9 +590,19 @@ async function searchAllCategories(searchTerm) {
                     .toLowerCase()
                     .includes(term)
 
+
                 ||
 
+
                 result.value
+                    .toLowerCase()
+                    .includes(term)
+
+
+                ||
+
+
+                result.currency
                     .toLowerCase()
                     .includes(term)
 
@@ -484,10 +610,12 @@ async function searchAllCategories(searchTerm) {
 
         });
 
+
     displaySearchResults(
         filtered,
         searchTerm
     );
+
 }
 
 
@@ -498,10 +626,14 @@ async function searchAllCategories(searchTerm) {
 function escapeHTML(text) {
 
     const div =
-        document.createElement("div");
+        document.createElement(
+            "div"
+        );
+
 
     div.textContent =
-        text;
+        String(text);
+
 
     return div.innerHTML;
 
@@ -512,20 +644,31 @@ function escapeHTML(text) {
    KATEGORIE ÖFFNEN
 ========================================================= */
 
-function openCategory(categoryKey) {
+function openCategory(
+    categoryKey
+) {
 
     const category =
         categories[categoryKey];
 
+
     categoryTitle.textContent =
         category.title;
+
 
     categoryDescription.textContent =
         "Lumacas aktuelle Tauschangebote";
 
-    categoryPanel.classList.add("open");
 
-    loadCategory(categoryKey);
+    categoryPanel.classList.add(
+        "open"
+    );
+
+
+    loadCategory(
+        categoryKey
+    );
+
 }
 
 
@@ -534,81 +677,123 @@ function openCategory(categoryKey) {
 ========================================================= */
 
 document
-    .querySelector(".hotspot-gemischt")
-    .addEventListener("click", () => {
+    .querySelector(
+        ".hotspot-gemischt"
+    )
+    .addEventListener(
+        "click",
+        () => {
 
-        openCategory("gemischt");
+            openCategory(
+                "gemischt"
+            );
 
-    });
-
-
-document
-    .querySelector(".hotspot-medikamente")
-    .addEventListener("click", () => {
-
-        openCategory("medikamente");
-
-    });
+        }
+    );
 
 
 document
-    .querySelector(".hotspot-fahrzeug")
-    .addEventListener("click", () => {
+    .querySelector(
+        ".hotspot-medikamente"
+    )
+    .addEventListener(
+        "click",
+        () => {
 
-        openCategory("fahrzeug");
+            openCategory(
+                "medikamente"
+            );
 
-    });
+        }
+    );
 
 
 document
-    .querySelector(".hotspot-waffen")
-    .addEventListener("click", () => {
+    .querySelector(
+        ".hotspot-fahrzeug"
+    )
+    .addEventListener(
+        "click",
+        () => {
 
-        openCategory("waffen");
+            openCategory(
+                "fahrzeug"
+            );
 
-    });
+        }
+    );
+
+
+document
+    .querySelector(
+        ".hotspot-waffen"
+    )
+    .addEventListener(
+        "click",
+        () => {
+
+            openCategory(
+                "waffen"
+            );
+
+        }
+    );
 
 
 /* =========================================================
    SCHLIESSEN
 ========================================================= */
 
-closeCategory.addEventListener("click", () => {
+closeCategory.addEventListener(
+    "click",
+    () => {
 
-    categoryPanel.classList.remove("open");
+        categoryPanel.classList.remove(
+            "open"
+        );
 
-});
+    }
+);
 
 
 /* =========================================================
    ESC = SCHLIESSEN
 ========================================================= */
 
-document.addEventListener("keydown", event => {
+document.addEventListener(
+    "keydown",
+    event => {
 
-    if (event.key === "Escape") {
+        if (event.key === "Escape") {
 
-        categoryPanel.classList.remove("open");
+            categoryPanel.classList.remove(
+                "open"
+            );
+
+        }
 
     }
-
-});
+);
 
 
 /* =========================================================
    SUCHFELD
 ========================================================= */
 
-searchInput.addEventListener("keydown", event => {
+searchInput.addEventListener(
+    "keydown",
+    event => {
 
-    if (event.key === "Enter") {
+        if (event.key === "Enter") {
 
-        event.preventDefault();
+            event.preventDefault();
 
-        searchAllCategories(
-            searchInput.value
-        );
+
+            searchAllCategories(
+                searchInput.value
+            );
+
+        }
 
     }
-
-});
+);
