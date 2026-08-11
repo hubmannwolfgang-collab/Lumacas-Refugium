@@ -1,15 +1,14 @@
 /* =========================================================
    LUMACAS KRÄMERLADEN
-   Google-Sheets-Anbindung
+   Google-Sheets-Anbindung + Suche
 ========================================================= */
-
 
 const SHEET_ID =
     "1AsvviNy7NELHZwp3o9E3q1P0tKh3NSDySjS8fUlHSMU";
 
 
 /* =========================================================
-   GOOGLE-SHEET TABS
+   KATEGORIEN
 ========================================================= */
 
 const categories = {
@@ -38,7 +37,7 @@ const categories = {
 
 
 /* =========================================================
-   HTML ELEMENTE
+   ELEMENTE
 ========================================================= */
 
 const categoryPanel =
@@ -69,23 +68,17 @@ function parseCSV(csv) {
     const rows = [];
 
     let row = [];
-
     let value = "";
-
     let insideQuotes = false;
-
 
     for (let i = 0; i < csv.length; i++) {
 
         const char = csv[i];
-
         const next = csv[i + 1];
-
 
         if (char === '"' && insideQuotes && next === '"') {
 
             value += '"';
-
             i++;
 
         }
@@ -99,7 +92,6 @@ function parseCSV(csv) {
         else if (char === "," && !insideQuotes) {
 
             row.push(value.trim());
-
             value = "";
 
         }
@@ -114,7 +106,6 @@ function parseCSV(csv) {
             }
 
             row.push(value.trim());
-
             value = "";
 
             if (row.some(cell => cell !== "")) {
@@ -133,7 +124,6 @@ function parseCSV(csv) {
 
     }
 
-
     if (value !== "" || row.length > 0) {
 
         row.push(value.trim());
@@ -144,14 +134,12 @@ function parseCSV(csv) {
 
     }
 
-
     return rows;
-
 }
 
 
 /* =========================================================
-   DATEN AUS GOOGLE SHEETS LADEN
+   EINE KATEGORIE LADEN
 ========================================================= */
 
 async function loadCategory(categoryKey) {
@@ -159,23 +147,19 @@ async function loadCategory(categoryKey) {
     const category =
         categories[categoryKey];
 
-
-    const url =
-        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(category.sheet)}`;
-
-
     offerList.innerHTML = `
         <div class="loading">
             🐌 Lumaca sucht in ihren Regalen...
         </div>
     `;
 
-
     try {
+
+        const url =
+            `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(category.sheet)}`;
 
         const response =
             await fetch(url);
-
 
         if (!response.ok) {
 
@@ -185,24 +169,19 @@ async function loadCategory(categoryKey) {
 
         }
 
-
         const csv =
             await response.text();
-
 
         const rows =
             parseCSV(csv);
 
-
         displayOffers(rows);
-
 
     }
 
     catch (error) {
 
         console.error(error);
-
 
         offerList.innerHTML = `
             <div class="loading error">
@@ -216,9 +195,7 @@ async function loadCategory(categoryKey) {
 
             </div>
         `;
-
     }
-
 }
 
 
@@ -230,53 +207,195 @@ function displayOffers(rows) {
 
     offerList.innerHTML = "";
 
-
     if (!rows.length) {
 
         offerList.innerHTML = `
             <div class="loading">
-
                 📦 Zurzeit sind keine Angebote eingetragen.
-
             </div>
         `;
 
         return;
-
     }
-
 
     rows.forEach(row => {
 
         const item =
             row[0]?.trim();
 
-
         const value =
             row[1]?.trim();
-
 
         if (!item) {
             return;
         }
 
-
         const offer =
             document.createElement("article");
-
 
         offer.className =
             "offer";
 
-
         offer.innerHTML = `
 
             <div class="offer-name">
-
                 ${escapeHTML(item)}
+            </div>
+
+            <div class="offer-trade">
+
+                Tausch gegen
+
+                <strong>
+                    ${escapeHTML(value || "auf Anfrage")}
+                </strong>
 
             </div>
 
+            <div class="offer-info">
+                🐌 Bei Lumaca erhältlich
+            </div>
+
+        `;
+
+        offerList.appendChild(offer);
+
+    });
+}
+
+
+/* =========================================================
+   ALLE KATEGORIEN LADEN
+========================================================= */
+
+async function loadAllCategories() {
+
+    const results = [];
+
+    for (const key of Object.keys(categories)) {
+
+        const category =
+            categories[key];
+
+        try {
+
+            const url =
+                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(category.sheet)}`;
+
+            const response =
+                await fetch(url);
+
+            if (!response.ok) {
+                continue;
+            }
+
+            const csv =
+                await response.text();
+
+            const rows =
+                parseCSV(csv);
+
+            rows.forEach(row => {
+
+                const item =
+                    row[0]?.trim();
+
+                const value =
+                    row[1]?.trim();
+
+                if (!item) {
+                    return;
+                }
+
+                results.push({
+
+                    category: key,
+
+                    categoryTitle:
+                        category.title,
+
+                    item: item,
+
+                    value:
+                        value || "auf Anfrage"
+
+                });
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(
+                `Fehler beim Laden von ${category.sheet}:`,
+                error
+            );
+
+        }
+
+    }
+
+    return results;
+}
+
+
+/* =========================================================
+   SUCHERGEBNISSE DARSTELLEN
+========================================================= */
+
+function displaySearchResults(results, searchTerm) {
+
+    offerList.innerHTML = "";
+
+    categoryTitle.textContent =
+        "🔍 SUCHERGEBNISSE";
+
+    categoryDescription.textContent =
+        `Ergebnisse für „${searchTerm}“`;
+
+
+    if (!results.length) {
+
+        offerList.innerHTML = `
+
+            <div class="loading">
+
+                🔎 Keine passenden Angebote gefunden.
+
+                <br><br>
+
+                Lumaca hat wirklich gründlich gesucht. 🐌
+
+            </div>
+
+        `;
+
+        return;
+    }
+
+
+    results.forEach(result => {
+
+        const offer =
+            document.createElement("article");
+
+        offer.className =
+            "offer";
+
+        offer.innerHTML = `
+
+            <div class="offer-info">
+
+                ${result.categoryTitle}
+
+            </div>
+
+            <div class="offer-name">
+
+                ${escapeHTML(result.item)}
+
+            </div>
 
             <div class="offer-trade">
 
@@ -284,12 +403,11 @@ function displayOffers(rows) {
 
                 <strong>
 
-                    ${escapeHTML(value || "auf Anfrage")}
+                    ${escapeHTML(result.value)}
 
                 </strong>
 
             </div>
-
 
             <div class="offer-info">
 
@@ -299,7 +417,6 @@ function displayOffers(rows) {
 
         `;
 
-
         offerList.appendChild(offer);
 
     });
@@ -308,7 +425,61 @@ function displayOffers(rows) {
 
 
 /* =========================================================
-   SICHERE HTML AUSGABE
+   SUCHFUNKTION
+========================================================= */
+
+async function searchAllCategories(searchTerm) {
+
+    const term =
+        searchTerm.trim().toLowerCase();
+
+    if (!term) {
+        return;
+    }
+
+    categoryPanel.classList.add("open");
+
+    offerList.innerHTML = `
+
+        <div class="loading">
+
+            🔍 Lumaca durchsucht alle Regale...
+
+        </div>
+
+    `;
+
+    const results =
+        await loadAllCategories();
+
+    const filtered =
+        results.filter(result => {
+
+            return (
+
+                result.item
+                    .toLowerCase()
+                    .includes(term)
+
+                ||
+
+                result.value
+                    .toLowerCase()
+                    .includes(term)
+
+            );
+
+        });
+
+    displaySearchResults(
+        filtered,
+        searchTerm
+    );
+}
+
+
+/* =========================================================
+   SICHERE HTML-AUSGABE
 ========================================================= */
 
 function escapeHTML(text) {
@@ -333,25 +504,20 @@ function openCategory(categoryKey) {
     const category =
         categories[categoryKey];
 
-
     categoryTitle.textContent =
         category.title;
-
 
     categoryDescription.textContent =
         "Lumacas aktuelle Tauschangebote";
 
-
     categoryPanel.classList.add("open");
 
-
     loadCategory(categoryKey);
-
 }
 
 
 /* =========================================================
-   BUTTONS
+   KATEGORIE-BUTTONS
 ========================================================= */
 
 document
@@ -391,7 +557,7 @@ document
 
 
 /* =========================================================
-   KATEGORIE SCHLIESSEN
+   SCHLIESSEN
 ========================================================= */
 
 closeCategory.addEventListener("click", () => {
@@ -418,7 +584,6 @@ document.addEventListener("keydown", event => {
 
 /* =========================================================
    SUCHFELD
-   Suchfunktion bauen wir als Nächstes.
 ========================================================= */
 
 searchInput.addEventListener("keydown", event => {
@@ -427,8 +592,7 @@ searchInput.addEventListener("keydown", event => {
 
         event.preventDefault();
 
-        console.log(
-            "Suche nach:",
+        searchAllCategories(
             searchInput.value
         );
 
