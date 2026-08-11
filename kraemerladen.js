@@ -226,6 +226,9 @@ function displayOffers(rows) {
         const value =
             row[1]?.trim();
 
+        const currency =
+            row[2]?.trim();
+
         if (!item) {
             return;
         }
@@ -244,11 +247,12 @@ function displayOffers(rows) {
 
             <div class="offer-trade">
 
-                Tausch gegen
+            Tausch gegen
 
-                <strong>
-                    ${escapeHTML(value || "auf Anfrage")}
-                </strong>
+<strong>
+    ${escapeHTML(value || "auf Anfrage")}
+    ${currency ? escapeHTML(currency) : ""}
+</strong>
 
             </div>
 
@@ -303,6 +307,9 @@ async function loadAllCategories() {
                 const value =
                     row[1]?.trim();
 
+                    const currency =
+                    row[2]?.trim();
+
                 if (!item) {
                     return;
                 }
@@ -317,7 +324,10 @@ async function loadAllCategories() {
                     item: item,
 
                     value:
-                        value || "auf Anfrage"
+    value || "auf Anfrage",
+
+currency:
+    currency || ""
 
                 });
 
@@ -401,11 +411,14 @@ function displaySearchResults(results, searchTerm) {
 
                 Tausch gegen
 
-                <strong>
+<strong>
 
-                    ${escapeHTML(result.value)}
+    ${escapeHTML(result.value)}
+    ${result.currency
+        ? escapeHTML(result.currency)
+        : ""}
 
-                </strong>
+</strong>
 
             </div>
 

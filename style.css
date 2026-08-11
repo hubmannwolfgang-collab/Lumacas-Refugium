@@ -578,19 +578,7 @@ nav a{
 }
 
 }
-<script src="script.js"></script>
 
-<footer class="site-footer">
-
-    <span>
-        © 2026 Lumaca's Refugium · Alle Rechte vorbehalten
-    </span>
-
-    <a href="impressum.html">
-        Impressum
-    </a>
-
-</footer>
 
 /* =========================================================
    IMPRESSUM
@@ -604,8 +592,8 @@ nav a{
 
     background:
         linear-gradient(
-            rgba(0,0,0,.45),
-            rgba(0,0,0,.65)
+            rgba(0, 0, 0, 0.45),
+            rgba(0, 0, 0, 0.65)
         ),
         url("assets/kraemerladen/kraemerladen.png")
         center center / cover
@@ -639,14 +627,14 @@ nav a{
 
     padding: 50px 60px;
 
-    background: rgba(18, 13, 8, .92);
+    background: rgba(18, 13, 8, 0.92);
 
-    border: 1px solid rgba(200, 155, 76, .65);
+    border: 1px solid rgba(200, 155, 76, 0.65);
 
     border-radius: 12px;
 
     box-shadow:
-        0 20px 60px rgba(0,0,0,.65);
+        0 20px 60px rgba(0, 0, 0, 0.65);
 
     text-align: center;
 }
@@ -681,6 +669,7 @@ nav a{
 .impressum-box h2 {
 
     margin-top: 32px;
+
     margin-bottom: 12px;
 
     font-family: "Cinzel", serif;
@@ -715,11 +704,31 @@ nav a{
 
     padding-top: 25px;
 
-    border-top: 1px solid rgba(200,155,76,.3);
+    border-top: 1px solid rgba(200, 155, 76, 0.3);
 
     font-size: 15px;
 
     color: #b9a887;
+}
+
+
+.ai-credit {
+
+    margin-top: 22px;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+    color: rgba(220, 205, 175, 0.65);
+}
+
+
+.ai-credit strong {
+
+    color: #c89b4c;
+
+    font-weight: 600;
 }
 
 
@@ -737,24 +746,24 @@ nav a{
 
     color: #f4e4b8;
 
-    background: rgba(35,25,14,.8);
+    background: rgba(35, 25, 14, 0.8);
 
     text-decoration: none;
 
     font-family: "Cinzel", serif;
 
-    transition: .25s ease;
+    transition: 0.25s ease;
 }
 
 
 .impressum-back:hover {
 
-    background: rgba(200,155,76,.2);
+    background: rgba(200, 155, 76, 0.2);
 
     color: #fff1c7;
 
     box-shadow:
-        0 0 15px rgba(200,155,76,.35);
+        0 0 15px rgba(200, 155, 76, 0.35);
 }
 .ai-credit {
 
@@ -773,6 +782,3 @@ nav a{
 
     font-weight: 600;
 }
-
-</body>
-</html>
