@@ -109,16 +109,30 @@ async function loadSheetRows(sheetName) {
             text.substring(start, end + 1)
         );
 
-    if (
-        !data.table ||
-        !Array.isArray(data.table.rows)
-    ) {
+if (
+    !data.table ||
+    !Array.isArray(data.table.rows)
+) {
 
-        throw new Error(
-            "Keine Tabellenzeilen von Google Sheets erhalten."
+    console.error(
+        "GOOGLE SHEETS ANTWORT:",
+        data
+    );
+
+    if (data.errors) {
+
+        console.error(
+            "GOOGLE SHEETS FEHLER:",
+            data.errors
         );
 
     }
+
+    throw new Error(
+        "Google Sheets hat keine Tabellenzeilen geliefert."
+    );
+
+}
 
     return data.table.rows.map(row => {
 

@@ -104,13 +104,26 @@ body{
     opacity:.35;
 }
 
+/* ===========================================================
+   ORNAMENTALER CHRONIK-RAHMEN
+=========================================================== */
+
 .page::after{
     content:"";
+
     position:absolute;
-    inset:22px;
-    border:2px solid rgba(170,135,70,.30);
+    inset:12px;
+
+    background:
+        url("assets/story/chronik-rahmen.png")
+        center / 100% 100%
+        no-repeat;
+
     pointer-events:none;
+
+    z-index:4;
 }
+
 
 /* ===========================================================
    TITELSEITE
@@ -156,7 +169,7 @@ body{
 .page-content{
     position:relative;
     z-index:5;
-    padding:55px 60px;
+    padding:100px 60px 55px;
 }
 
 .chapter-number{
@@ -185,10 +198,11 @@ body{
 
 .page-content p{
     font-size:20px;
-    line-height:1.55;
+    font-weight:600;
+    line-height:1.30;
     color:#2a1b0d;
     text-align:justify;
-    margin-bottom:12px;
+    margin-bottom:8px;
 }
 
 blockquote{
@@ -246,4 +260,32 @@ blockquote{
     color:#ead8a7;
     font-family:"Cinzel",serif;
     font-size:18px;
+}
+/* ===========================================================
+   VORWORT – KOMPAKTE DARSTELLUNG
+=========================================================== */
+
+.vorwort{
+    padding:45px 55px;
+}
+
+.vorwort .chapter-title{
+    font-size:36px;
+    margin-bottom:10px;
+}
+
+.vorwort .chapter-line{
+    margin-bottom:25px;
+}
+
+.vorwort p{
+    font-size:19px;
+    line-height:1.38;
+    margin-bottom:9px;
+}
+
+.vorwort .dedication{
+    margin-top:28px;
+    font-size:16px;
+    line-height:1.4;
 }
