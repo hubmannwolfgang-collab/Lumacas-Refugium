@@ -118,7 +118,7 @@
         font-size:22px;
         font-weight:bold;
     "></p>
-     <div id="hinweis1" style="
+ <div id="hinweisbereich" style="
     display:none;
     margin-top:25px;
     padding:20px;
@@ -126,11 +126,9 @@
     border:1px solid #ff9800;
     border-radius:10px;
 ">
-    <h3 style="color:#ff9800;">📜 Die erste Spur</h3>
-    <p style="font-size:24px;">
-        Pangolyn hat seine Spuren verwischt. Doch wer den Blick hebt und den Horizont betrachtet, findet vielleicht mehr als nur den Sonnenuntergang.
-    </p>
-</div>   
+    <h3 id="hinweistitel" style="color:#ff9800;"></h3>
+    <p id="hinweistext" style="font-size:24px;"></p>
+</div>
 </section>
 </main>
 
@@ -150,14 +148,16 @@ function codePruefen() {
     const code = document.getElementById("codeEingabe").value.trim();
     const rueckmeldung = document.getElementById("rückmeldung");
 
-    if (code === "PANGOLYN1") {
-        rueckmeldung.innerHTML = "🎉 Richtig! Du hast die erste Spur entschlüsselt!";
-        rueckmeldung.style.color = "#00ff00";
-        document.getElementById("hinweis1").style.display = "block";
-    } else {
-        rueckmeldung.innerHTML = "❌ Dieser Code ist leider falsch!";
-        rueckmeldung.style.color = "#ff4444";
-    }
+   if (code === "PANGOLYN1") {
+    rueckmeldung.innerHTML = "🎉 Richtig! Du hast die erste Spur entschlüsselt!";
+    rueckmeldung.style.color = "#00ff00";
+
+    document.getElementById("hinweisbereich").style.display = "block";
+    document.getElementById("hinweistitel").innerHTML = "📜 Die erste Spur";
+    document.getElementById("hinweistext").innerHTML = "Pangolyn hat seine Spuren verwischt. Doch wer den Blick hebt und den Horizont betrachtet, findet vielleicht mehr als nur den Sonnenuntergang.";
+} else {
+    rueckmeldung.innerHTML = "❌ Dieser Code ist leider falsch!";
+    rueckmeldung.style.color = "#ff4444";
 }
 </script>
 </body>
