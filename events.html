@@ -145,13 +145,17 @@
 </footer>
 <script>
 function codePruefen() {
-    const code = document.getElementById("codeingabe").value.trim().toUpperCase();
-    const rueckmeldung = document.getElementById("rueckmeldung");
+    const code = document.getElementById("codeEingabe").value.trim().toUpperCase();
+    const rueckmeldung = document.getElementById("rückmeldung");
 
+    // Geheimcode ROSINE
     if (code === "ROSINE") {
         rueckmeldung.innerHTML = "🍇 Geduld, neugieriger Scummer! Bald ist es soweit. 🐾";
         rueckmeldung.style.color = "#ff9800";
 
+        document.getElementById("hinweisbereich").style.display = "none";
+
+    // Erster Rätselcode
     } else if (code === "PANGOLYN1") {
         rueckmeldung.innerHTML = "🎉 Richtig! Du hast die erste Spur entschlüsselt!";
         rueckmeldung.style.color = "#00ff00";
@@ -160,9 +164,12 @@ function codePruefen() {
         document.getElementById("hinweistitel").innerHTML = "🧭 Die erste Spur";
         document.getElementById("hinweistext").innerHTML = "Pangolyn hat seine Spuren verwischt. Doch wer den Blick hebt und den Horizont betrachtet, findet vielleicht mehr als nur den Sonnenuntergang.";
 
+    // Falscher Code
     } else {
         rueckmeldung.innerHTML = "❌ Dieser Code ist leider falsch!";
         rueckmeldung.style.color = "#ff4444";
+
+        document.getElementById("hinweisbereich").style.display = "none";
     }
 }
 </script>
