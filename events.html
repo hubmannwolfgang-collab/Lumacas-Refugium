@@ -101,7 +101,7 @@
         max-width:90%;
     ">
 
-    <button style="
+    <button onclick="codePruefen()" style="
         padding:12px 20px;
         font-size:20px;
         margin-left:10px;
@@ -132,6 +132,19 @@
     </a>
 
 </footer>
+<script>
+function codePruefen() {
+    const code = document.getElementById("codeEingabe").value.trim();
+    const rueckmeldung = document.getElementById("rückmeldung");
 
+    if (code === "PANGOLYN1") {
+        rueckmeldung.innerHTML = "🎉 Richtig! Du hast die erste Spur entschlüsselt!";
+        rueckmeldung.style.color = "#00ff00";
+    } else {
+        rueckmeldung.innerHTML = "❌ Dieser Code ist leider falsch!";
+        rueckmeldung.style.color = "#ff4444";
+    }
+}
+</script>
 </body>
 </html>
