@@ -145,19 +145,25 @@
 </footer>
 <script>
 function codePruefen() {
-    const code = document.getElementById("codeEingabe").value.trim();
-    const rueckmeldung = document.getElementById("rückmeldung");
+    const code = document.getElementById("codeingabe").value.trim().toUpperCase();
+    const rueckmeldung = document.getElementById("rueckmeldung");
 
-   if (code === "PANGOLYN1") {
-    rueckmeldung.innerHTML = "🎉 Richtig! Du hast die erste Spur entschlüsselt!";
-    rueckmeldung.style.color = "#00ff00";
+    if (code === "ROSINE") {
+        rueckmeldung.innerHTML = "🍇 Geduld, neugieriger Scummer! Bald ist es soweit. 🐾";
+        rueckmeldung.style.color = "#ff9800";
 
-    document.getElementById("hinweisbereich").style.display = "block";
-    document.getElementById("hinweistitel").innerHTML = "📜 Die erste Spur";
-    document.getElementById("hinweistext").innerHTML = "Pangolyn hat seine Spuren verwischt. Doch wer den Blick hebt und den Horizont betrachtet, findet vielleicht mehr als nur den Sonnenuntergang.";
-} else {
-    rueckmeldung.innerHTML = "❌ Dieser Code ist leider falsch!";
-    rueckmeldung.style.color = "#ff4444";
+    } else if (code === "PANGOLYN1") {
+        rueckmeldung.innerHTML = "🎉 Richtig! Du hast die erste Spur entschlüsselt!";
+        rueckmeldung.style.color = "#00ff00";
+
+        document.getElementById("hinweisbereich").style.display = "block";
+        document.getElementById("hinweistitel").innerHTML = "🧭 Die erste Spur";
+        document.getElementById("hinweistext").innerHTML = "Pangolyn hat seine Spuren verwischt. Doch wer den Blick hebt und den Horizont betrachtet, findet vielleicht mehr als nur den Sonnenuntergang.";
+
+    } else {
+        rueckmeldung.innerHTML = "❌ Dieser Code ist leider falsch!";
+        rueckmeldung.style.color = "#ff4444";
+    }
 }
 </script>
 </body>
