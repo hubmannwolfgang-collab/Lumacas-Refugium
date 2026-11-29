@@ -274,7 +274,7 @@ function codePruefen() {
     function aktualisiereFortschritt() {
     const fortschritt = localStorage.getItem("pangolynFortschritt") || "LUMACA";
     const position = reihenfolge.indexOf(fortschritt);
-    const entdeckt = Math.max(0, position);
+    const entdeckt = Math.max(0, position - 1);
 
     document.getElementById("fortschrittsanzeige").innerHTML =
         "🐾 Pangolyns Spur: " + entdeckt + " von 10 Stationen entdeckt";
