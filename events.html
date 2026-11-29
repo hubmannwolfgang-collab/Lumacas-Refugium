@@ -212,6 +212,20 @@ const spuren = {
 
 };
 
+const reihenfolge = [
+    "PROLOG",
+    "LUMACA",
+    "TEC1",
+    "BEEPER",
+    "RAZOR",
+    "BRENNER",
+    "DROPSHIP",
+    "RAGER",
+    "BUNKER",
+    "FOCKNPC",
+    "BRAVO"
+];
+
 function codePruefen() {
     const code = document.getElementById("codeEingabe").value.trim().toUpperCase();
     const rueckmeldung = document.getElementById("rückmeldung");
@@ -221,25 +235,40 @@ function codePruefen() {
 
     hinweisbereich.style.display = "none";
 
-    if (spuren[code]) {
+    let fortschritt = localStorage.getItem("pangolynFortschritt") || "PROLOG";
+    let aktuellePosition = reihenfolge.indexOf(fortschritt);
+    let codePosition = reihenfolge.indexOf(code);
 
-        rueckmeldung.innerHTML = "🎉 Code erkannt!";
-        rueckmeldung.style.color = "#00ff00";
+    if (code === "ROSINE") {
+        rueckmeldung.innerHTML = "🍇 Geduld, neugieriger Scummer! Bald ist es soweit. 🐾";
+        rueckmeldung.style.color = "#ff9800";
+        return;
+    }
 
-        if (code === "ROSINE") {
-            rueckmeldung.innerHTML = "🍇 Geduld, neugieriger Scummer! Bald ist es soweit. 🐾";
-            rueckmeldung.style.color = "#ff9800";
-        } else {
-            hinweisbereich.style.display = "block";
-            hinweistitel.innerHTML = spuren[code].titel;
-            hinweistext.innerHTML = spuren[code].text;
-        }
-
-    } else {
-
+    if (codePosition === -1) {
         rueckmeldung.innerHTML = "❌ Dieser Code ist leider falsch!";
         rueckmeldung.style.color = "#ff4444";
+        return;
     }
+
+    if (codePosition > aktuellePosition) {
+        rueckmeldung.innerHTML = "🔒 Diese Spur ist noch nicht freigegeben!";
+        rueckmeldung.style.color = "#ff9800";
+        return;
+    }
+
+    if (codePosition === aktuellePosition) {
+        if (code !== "PROLOG") {
+            localStorage.setItem("pangolynFortschritt", reihenfolge[codePosition + 1] || "BRAVO");
+        }
+    }
+
+    rueckmeldung.innerHTML = "🎉 Code erkannt!";
+    rueckmeldung.style.color = "#00ff00";
+
+    hinweisbereich.style.display = "block";
+    hinweistitel.innerHTML = spuren[code].titel;
+    hinweistext.innerHTML = spuren[code].text;
 }
 </script>
 </body>
