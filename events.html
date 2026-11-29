@@ -120,7 +120,7 @@
         font-size:22px;
         font-weight:bold;
     "></p>
-
+<p id="fortschrittsanzeige" style="color:#ff9800; font-size:18px; font-weight:bold; margin-top:15px;">🐾 Pangolyns Spur: 0 von 10 Stationen entdeckt</p>
     <div id="hinweisbereich" style="
         display:none;
         margin-top:25px;
@@ -269,6 +269,15 @@ function codePruefen() {
     hinweisbereich.style.display = "block";
     hinweistitel.innerHTML = spuren[code].titel;
     hinweistext.innerHTML = spuren[code].text;
+    aktualisiereFortschritt();
+}
+    function aktualisiereFortschritt() {
+    const fortschritt = localStorage.getItem("pangolynFortschritt") || "LUMACA";
+    const position = reihenfolge.indexOf(fortschritt);
+    const entdeckt = Math.max(0, position);
+
+    document.getElementById("fortschrittsanzeige").innerHTML =
+        "🐾 Pangolyns Spur: " + entdeckt + " von 10 Stationen entdeckt";
 }
 </script>
 </body>
